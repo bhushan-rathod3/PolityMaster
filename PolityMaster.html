@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolityMaster — RRB NTPC | SSC | MPSC Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            slate: { 850: '#151e2e', 925: '#0b1120' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth scroll & custom subtle scrollbars */
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.6); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-925 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Fixed Header & Mastery Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-full mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Mobile menu + Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="menuToggle" aria-label="Toggle menu" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">PM</div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-none truncate">PolityMaster</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">RRB NTPC · SSC · MPSC</p>
+        </div>
+      </div>
+
+      <!-- Center: Live Stats (Hidden on very small screens, shown below bar) -->
+      <div class="hidden md:flex items-center gap-5 text-xs">
+        <div class="flex flex-col w-40">
+          <div class="flex justify-between font-medium mb-1">
+            <span class="text-slate-500 dark:text-slate-400">Mastery</span>
+            <span id="topMasteryPct" class="text-indigo-600 dark:text-indigo-400 font-semibold">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="topMasteryBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">Attempted:</span>
+          <span id="topAttempted" class="font-bold">0/120</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">Accuracy:</span>
+          <span id="topAccuracy" class="font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold">
+          <span>🔥</span>
+          <span id="topStreak">0</span>
+        </div>
+      </div>
+
+      <!-- Right: Reset + Theme Toggle -->
+      <div class="flex items-center gap-1.5">
+        <button id="resetProgressBtn" title="Reset Progress" class="p-2 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button id="themeToggle" aria-label="Toggle Dark/Light Mode" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition-colors">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Stats Strip -->
+    <div class="flex md:hidden items-center justify-between px-4 py-1.5 bg-slate-100/80 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 text-[11px] font-medium">
+      <span>Mastery: <b id="mobMasteryPct" class="text-indigo-600 dark:text-indigo-400">0%</b></span>
+      <span>Done: <b id="mobAttempted">0/120</b></span>
+      <span>Acc: <b id="mobAccuracy" class="text-emerald-600 dark:text-emerald-400">0%</b></span>
+      <span class="text-amber-600 dark:text-amber-400 font-bold">🔥 <span id="mobStreak">0</span></span>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex relative max-w-full w-full">
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 lg:z-10 h-[calc(100vh-4rem)] w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-4 shrink-0">
+      <nav class="space-y-1.5">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Study Dashboard</p>
+        <button data-tab="learn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+          <span>📚</span>
+          <span class="flex-1 text-left">Learn Modules</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/20">6</span>
+        </button>
+        <button data-tab="micro" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>⚡</span>
+          <span class="flex-1 text-left">Topic Micro-Quizzes</span>
+        </button>
+        <button data-tab="exam" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🎯</span>
+          <span class="flex-1 text-left">Exam Mode</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">120</span>
+        </button>
+        <button data-tab="weak" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>📌</span>
+          <span class="flex-1 text-left">Weak Spots & Saved</span>
+          <span id="sidebarWeakBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold hidden">0</span>
+        </button>
+      </nav>
+
+      <!-- Quick Syllabus Card -->
+      <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+        <p class="font-bold text-slate-700 dark:text-slate-200">Part 1 Coverage</p>
+        <ul class="space-y-1 text-slate-500 dark:text-slate-400 text-[11px]">
+          <li>• Union & Territory (Art 1–4)</li>
+          <li>• Citizenship (Art 5–11)</li>
+          <li>• Preamble & 42nd Amend.</li>
+          <li>• Fundamental Rights (Art 12–35)</li>
+          <li>• DPSP & Duties (Art 36–51A)</li>
+          <li>• Parliament Intro (LS & RS)</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Dynamic Main Content Area -->
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <!-- Views injected here via JS -->
+    </main>
+  </div>
+
+  <!-- Confirmation / Info Modal (No native alert/confirm) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 id="modalTitle" class="text-lg font-bold">Confirm Action</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modalCancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+        <button id="modalConfirm" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'politymaster_v1_state';
+    const defaultState = {
+      activeTab: 'learn',
+      activeModule: 0,
+      attempted: {},     // { [qId]: selectedIndex }
+      wrongIds: [],      // array of qIds
+      bookmarks: [],     // array of qIds
+      streak: 0,
+      bestStreak: 0,
+      theme: 'dark'
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) state = { ...defaultState, ...saved };
+    } catch (e) { console.warn('Storage load error', e); }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeaderStats();
+    }
+
+    // Apply initial theme
+    const htmlEl = document.documentElement;
+    if (state.theme === 'light') htmlEl.classList.remove('dark');
+    else htmlEl.classList.add('dark');
+
+    // =========================================================================
+    // 2. LEARN MODULES DATA (Structured, Scannable, Exam-Ready)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'union',
+        title: 'Module 1: Union & its Territory',
+        badge: 'Part I · Articles 1–4',
+        hook: 'Memory Hook: 1 = Name/Structure · 2 = Outside IN · 3 = Inside Changes · 4 = Simple Majority (Sch 1 & 4).',
+        html: `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Article 1</span>
+              <h4 class="font-bold text-base">Name & Political Structure</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><b>“India, that is Bharat, shall be a Union of States.”</b></p>
+              <ul class="text-sm space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+                <li>Gives two things: <b>Name</b> of the country & <b>Political structure</b>.</li>
+                <li>Indian Union is indestructible — <b>no state can secede</b> from the Union.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">Article 4</span>
+              <h4 class="font-bold text-base">Not a Constitutional Amendment</h4>
+              <ul class="text-sm space-y-1.5 text-slate-600 dark:text-slate-300 list-disc pl-4">
+                <li>Changes under <b>Articles 2 & 3</b> are <b>NOT</b> Constitutional Amendments (Art 368). Passed by <b>Simple Majority</b>.</li>
+                <li>Automatically modifies:
+                  <br>• <b>1st Schedule:</b> Names of States & UTs.
+                  <br>• <b>4th Schedule:</b> Allocation of seats in Rajya Sabha.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr><th class="p-3">Feature</th><th class="p-3">Union of India</th><th class="p-3">Territory of India</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-3 font-semibold">Scope</td><td class="p-3">Narrower concept</td><td class="p-3 text-emerald-600 dark:text-emerald-400 font-medium">Wider concept</td></tr>
+                <tr><td class="p-3 font-semibold">Includes</td><td class="p-3">States only (28 States)</td><td class="p-3">States + Union Territories + Any future acquired territory</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Article 2</span>
+              <h4 class="font-bold text-base">New States from OUTSIDE India</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Empowers <b>only Parliament</b> to admit or establish new states that were not part of India previously.</p>
+              <p class="text-xs bg-slate-100 dark:bg-slate-800 p-2 rounded-lg"><b>Examples:</b> Sikkim (1975), Goa (1961/62, earlier Portuguese territory).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400">Article 3</span>
+              <h4 class="font-bold text-base">INTERNAL Changes to Existing States</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Parliament can create a new state by bifurcation, alter area, change boundaries, or change the name of any state.</p>
+              <div class="text-xs bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-lg text-amber-800 dark:text-amber-200">
+                <b>Procedure:</b> President's prior recommendation → Referred to State Legislature for views → Views are <b>NON-BINDING</b> on Parliament!
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'citizenship',
+        title: 'Module 2: Citizenship',
+        badge: 'Part II · Articles 5–11',
+        hook: 'High-Yield Exam Trap: Articles 15, 16, 19, 29, 30 are ONLY for Indian Citizens (not foreigners/aliens).',
+        html: `
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <h4 class="font-bold text-sm text-indigo-500">Single Citizenship</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300">India provides only <b>national citizenship</b> (no separate state citizenship like the USA). Equal rights across all states.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <h4 class="font-bold text-sm text-amber-500">Citizenship Act, 1955</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300">Articles 5–11 only cover commencement. Acquisition & termination rules come from the <b>1955 Act</b> (amended in 2019 as CAA).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <h4 class="font-bold text-sm text-emerald-500">Citizens vs. Aliens</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><b>Friendly Aliens:</b> Citizens of friendly nations. <b>Enemy Aliens:</b> Citizens of a country at war with India (fewer rights).</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gradient-to-r from-indigo-500/10 to-amber-500/10 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-indigo-700 dark:text-indigo-300">⭐ Fundamental Rights ONLY for Citizens</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Asked repeatedly in RRB, SSC & MPSC exams</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Art 15</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Art 16</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Art 19</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Art 29</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Art 30</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr><th class="p-3 w-24">Article</th><th class="p-3">Core Provision</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-3 font-bold text-indigo-500">Art 5</td><td class="p-3">Citizenship at commencement of Constitution (domicile + born in India / parents / 5 yr resident).</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Art 6</td><td class="p-3">Rights of certain persons who migrated <b>from Pakistan to India</b>.</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Art 7</td><td class="p-3">Rights of certain migrants <b>to Pakistan</b> (later returned).</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Art 8</td><td class="p-3">Persons of Indian origin residing <b>outside India</b>.</td></tr>
+                <tr><td class="p-3 font-bold text-rose-500">Art 9</td><td class="p-3">Voluntarily acquiring foreign citizenship <b>terminates</b> Indian citizenship.</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Art 10</td><td class="p-3">Continuance of the rights of citizenship subject to Parliament laws.</td></tr>
+                <tr><td class="p-3 font-bold text-amber-500">Art 11</td><td class="p-3"><b>Parliament's exclusive power</b> to regulate citizenship by law.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">
+            <b class="text-amber-500">NRC (National Register of Citizens):</b> First prepared in <b>1951 Census</b>. Currently, <b>Assam</b> is the only state with an updated NRC (due to 1971 Bangladesh war migration).
+          </div>
+        `
+      },
+      {
+        id: 'preamble',
+        title: 'Module 3: Preamble of the Constitution',
+        badge: 'Summary of Constitution',
+        hook: 'Memory Hook for Nature: SSSDR (Sovereign, Socialist, Secular, Democratic, Republic) · 42nd Amend (1976) = SSI.',
+        html: `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <span class="text-xs font-bold text-indigo-500 uppercase">1. Source of Authority</span>
+              <h4 class="font-bold text-base">“We, the People of India”</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300">The Constitution derives its ultimate power and authority from the <b>citizens of India</b>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+              <span class="text-xs font-bold text-amber-500 uppercase">2. Nature of Indian State (SSSDR)</span>
+              <h4 class="font-bold text-sm">Sovereign · Socialist · Secular · Democratic · Republic</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300"><b>Republic</b> = Head of State (President) is <b>elected</b>, not hereditary (unlike the UK monarch). <b>Secular</b> = No official state religion.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold text-emerald-500 uppercase">3. Objectives</span>
+              <ul class="text-sm space-y-1 text-slate-600 dark:text-slate-300">
+                <li><b>Justice (3):</b> Social, Economic, Political.</li>
+                <li><b>Liberty (5):</b> Thought, Expression, Belief, Faith, Worship.</li>
+                <li><b>Equality (2):</b> Status & Opportunity.</li>
+                <li><b>Fraternity:</b> Brotherhood & national unity.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-bold text-sky-500 uppercase">4. Key Dates</span>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><b>26 Nov 1949:</b> Date of Adoption / Enactment (celebrated as <b>Constitution Day</b>).</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><b>26 Jan 1950:</b> Date of Enforcement (<b>Republic Day</b> — honoring 26 Jan 1930 Purna Swaraj).</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <h4 class="font-bold text-sm text-amber-700 dark:text-amber-300">42nd Constitutional Amendment Act, 1976 (Amended ONLY ONCE)</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-200">Added <b>3 new words</b> to the Preamble:</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">1. Socialist</span>
+              <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">2. Secular</span>
+              <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">3. Integrity</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'fr',
+        title: 'Module 4: Fundamental Rights',
+        badge: 'Part III · Articles 12–35',
+        hook: 'Called the "Magna Carta of India". Legally enforceable (justiciable). Art 32 = "Heart & Soul of the Constitution".',
+        html: `
+          <div class="grid md:grid-cols-3 gap-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <b class="text-indigo-500">Art 12 (State):</b> Includes Executive & Legislative bodies. Judiciary generally excluded unless doing administrative work.
+            </div>
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <b class="text-indigo-500">Art 13 (Judicial Review):</b> Any law inconsistent with Fundamental Rights is <b>null & void</b>.
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
+              <b class="text-rose-600 dark:text-rose-400">Art 31 Removed:</b> Right to Property removed by <b>44th Amend. (1978)</b> → Legal Right under <b>Art 300A (Part XII)</b>.
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400">1. Right to Equality (Art 14–18)</h4>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <li><b>Art 14:</b> Equality before Law (<i>British, negative</i>) & Equal Protection of Laws (<i>American, positive, “like treated alike”</i>).</li>
+                <li><b>Art 15:</b> No discrimination on 5 grounds: <i>Religion, Race, Caste, Sex, Place of Birth</i>.</li>
+                <li><b>Art 16:</b> Equal opportunity in public employment (reservation allowed for backward sections).</li>
+                <li><b>Art 17:</b> Abolition of <b>Untouchability</b> in any form (disqualifies MP/MLA elections).</li>
+                <li><b>Art 18:</b> Abolition of Titles (exceptions: <b>Military & Academic</b>; President's nod for foreign titles).</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400">2. Right to Freedom (Art 19–22)</h4>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <li><b>Art 19:</b> 6 freedoms (Speech/Expression, Peaceful Assembly, Associations/Unions, Free Movement, Residence/Settlement, Profession).</li>
+                <li><b>Art 20:</b> Conviction protection — No ex-post facto law, No double jeopardy, No self-incrimination.</li>
+                <li><b>Art 21:</b> Life & Personal Liberty. <i>Procedure Est. by Law</i> (Japan, narrow) vs. <i>Due Process</i> (US, Maneka Gandhi case, wide).</li>
+                <li><b>Art 21A:</b> Right to Education (6–14 yrs) — <b>86th Amend. 2002</b>.</li>
+                <li><b>Art 22:</b> Punitive vs. Preventive Detention. 24-hr magistrate rule. Preventive max <b>3 months</b> without HC Advisory Board.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400">3. Against Exploitation (Art 23–24)</h4>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <li><b>Art 23:</b> Prohibits human trafficking & forced labour (<i>begar</i>). For citizens & foreigners.</li>
+                <li><b>Art 24:</b> Prohibits child labour under <b>14 yrs</b> in factories/mines/hazardous work (Child Labour Act 1986).</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400">4. Freedom of Religion (Art 25–28)</h4>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <li><b>Art 25:</b> Conscience, Profess, Practice, Propagate (<b>NO right to convert</b>).</li>
+                <li><b>Art 26:</b> Manage religious affairs & property.</li>
+                <li><b>Art 27:</b> No tax to promote religion (secular admin <i>fee</i> allowed).</li>
+                <li><b>Art 28:</b> Religious instruction: banned in state-maintained; allowed in trust-run; voluntary in aided/recognized.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-indigo-600 dark:text-indigo-400">5. Cultural & Educational (Art 29–30)</h4>
+              <ul class="space-y-1 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                <li><b>Art 29:</b> Conserve distinct language, script, or culture (any section of citizens).</li>
+                <li><b>Art 30:</b> Minorities' right to establish & administer educational institutions.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-amber-600 dark:text-amber-400">6. Constitutional Remedies (Art 32)</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <b>SC (Art 32):</b> FRs only, compulsory (itself a FR).<br>
+                <b>HC (Art 226):</b> FRs + Legal Rights (wider scope, discretionary).
+              </p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr><th class="p-3">Writ</th><th class="p-3">Latin Meaning</th><th class="p-3">Key Purpose & Target</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                <tr><td class="p-3 font-bold text-indigo-500">Habeas Corpus</td><td class="p-3 italic">“To have the body of”</td><td class="p-3">Against illegal detention (both public & private).</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Mandamus</td><td class="p-3 italic">“We command”</td><td class="p-3">Public official failing duty (NOT private/discretionary).</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Prohibition</td><td class="p-3 italic">“To forbid”</td><td class="p-3">Higher court stops lower court exceeding jurisdiction.</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Certiorari</td><td class="p-3 italic">“To be certified”</td><td class="p-3">Higher court transfers case or quashes lower court order.</td></tr>
+                <tr><td class="p-3 font-bold text-indigo-500">Quo Warranto</td><td class="p-3 italic">“By what authority”</td><td class="p-3">Checks legality of a person holding a public office.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      {
+        id: 'dpsp',
+        title: 'Module 5: DPSP & Fundamental Duties',
+        badge: 'Part IV (36–51) & IVA (51A)',
+        hook: 'DPSP = Welfare State (Non-Justiciable). Duties = 42nd Amend (1976), Swaran Singh Committee, USSR-inspired, now 11 duties.',
+        html: `
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr><th class="p-3">Feature</th><th class="p-3">Fundamental Rights (Part III)</th><th class="p-3">DPSP (Part IV)</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-3 font-semibold">Nature</td><td class="p-3">Negative (limits State power)</td><td class="p-3">Positive (guides State policy)</td></tr>
+                <tr><td class="p-3 font-semibold">Enforceability</td><td class="p-3 text-emerald-600 dark:text-emerald-400 font-medium">Justiciable (Courts enforce)</td><td class="p-3 text-rose-500 font-medium">Non-Justiciable</td></tr>
+                <tr><td class="p-3 font-semibold">Goal</td><td class="p-3">Political Democracy</td><td class="p-3">Welfare State / Socio-Economic Democracy</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h4 class="font-bold text-sm text-amber-500">High-Yield Amendments Adding DPSPs</h4>
+            <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800"><b>42nd Amend (1976):</b> Art 39(f) child development, Art 39A free legal aid, Art 43A workers in management, Art 48A environment & forests.</div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800"><b>44th Amend (1978):</b> Art 38(2) minimize inequalities in income, status, opportunities.</div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800"><b>86th Amend (2002):</b> Art 45 early childhood care & elementary education.</div>
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800"><b>97th Amend (2011):</b> Art 43B promote co-operative societies.</div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><b>3 Ideologies:</b> Socialist · Gandhian (e.g., <b>Art 40</b> Village Panchayats → 73rd Amend 1992) · Liberal-Intellectual.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400">Fundamental Duties (Part IVA · Art 51A)</h4>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">Citizens Only · Non-Justiciable</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Added by <b>42nd Amend (1976)</b> on <b>Swaran Singh Committee</b> recommendation (inspired by <b>USSR</b>). Originally 10, now <b>11</b> (86th Amend 2002 added #11).</p>
+            <ol class="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4 pt-1">
+              <li>Respect Constitution, National Flag & Anthem.</li>
+              <li>Cherish noble ideals of freedom struggle.</li>
+              <li>Protect sovereignty, unity & integrity of India.</li>
+              <li>Defend country & render national service.</li>
+              <li>Promote harmony & spirit of brotherhood.</li>
+              <li>Preserve rich heritage of composite culture.</li>
+              <li>Protect natural environment & wildlife.</li>
+              <li>Develop scientific temper & humanism.</li>
+              <li>Safeguard public property & abjure violence.</li>
+              <li>Strive towards excellence in all spheres.</li>
+              <li><b>(86th Amend)</b> Provide education to child (6–14 yrs).</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        id: 'parliament',
+        title: 'Module 6: Parliament (Intro)',
+        badge: 'Part V · Structure, LS & RS',
+        hook: '3 Organs: President + Rajya Sabha + Lok Sabha. Council of Ministers is responsible to LOK SABHA ONLY.',
+        html: `
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-base text-indigo-500">3 Organs of Parliament</h4>
+              <ul class="text-sm space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+                <li><b>President of India:</b> Summons, prorogues, addresses both houses, dissolves LS, issues ordinances.</li>
+                <li><b>Rajya Sabha:</b> Council of States, Upper House, Second Chamber.</li>
+                <li><b>Lok Sabha:</b> House of the People, Lower House, First Chamber, Popular House.</li>
+              </ul>
+              <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">Hindi names (Lok Sabha / Rajya Sabha) adopted in <b>1954</b>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <h4 class="font-bold text-base text-amber-500">Rajya Sabha Facts</h4>
+              <ul class="text-sm space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+                <li><b>Max Strength:</b> 250 (238 elected + <b>12 nominated</b> by President for Art, Lit, Science, Social Service).</li>
+                <li><b>Current Strength:</b> 245.</li>
+                <li><b>Election:</b> Indirect, by elected MLAs.</li>
+                <li>Only <b>3 UTs</b> represented: Delhi, Puducherry & J&K.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-sm">
+            <b>⚠️ Exam Trap:</b> The Council of Ministers is collectively responsible to the <b>Lok Sabha ONLY</b> — NOT to the Rajya Sabha or Parliament as a whole!
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <tr><th class="p-3">Equal Powers (LS = RS)</th><th class="p-3">Special Note</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                <tr><td class="p-3 font-medium">Ordinary Bills & Constitutional Amendment Bills</td><td class="p-3">Both houses must pass (no joint sitting for CA Bills).</td></tr>
+                <tr><td class="p-3 font-medium">Election & Impeachment of President</td><td class="p-3">Initiable in either house.</td></tr>
+                <tr><td class="p-3 font-medium">Approval of Ordinances & Emergency</td><td class="p-3">Proclamation & revocation require approval.</td></tr>
+                <tr><td class="p-3 font-medium text-amber-600 dark:text-amber-400">Removal of Vice-President</td><td class="p-3"><b>Must start in Rajya Sabha ONLY</b> (ex-officio Chairman).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 3. EXAM MODE QUESTION BANK (120 Distinct, High-Yield MCQs)
+    // =========================================================================
+    const TOPICS = [
+      'Union & Territory',
+      'Citizenship',
+      'Preamble',
+      'Fundamental Rights',
+      'DPSP & Duties',
+      'Parliament'
+    ];
+
+    const QUESTIONS = [
+      // --- UNION & TERRITORY (18 MCQs) ---
+      { id: 1, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'Which Article of the Indian Constitution describes India as a "Union of States"?', options: ['Article 1', 'Article 2', 'Article 3', 'Article 4'], a: 0, exp: 'Article 1 states "India, that is Bharat, shall be a Union of States," specifying both the name and indestructible union structure.' },
+      { id: 2, topic: 'Union & Territory', examTag: 'SSC CGL', q: 'Which of the following is the WIDER concept under Article 1?', options: ['Union of India', 'Territory of India', 'Federal Republic of India', 'Dominion of India'], a: 1, exp: 'Territory of India includes States, Union Territories, and any future acquired territories, whereas Union of India includes States only.' },
+      { id: 3, topic: 'Union & Territory', examTag: 'MPSC', q: 'Consider the statements regarding Article 3:\n1. Prior recommendation of the President is required.\n2. Views of the concerned State Legislature are binding on Parliament.\nWhich is/are correct?', options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'], a: 0, exp: 'Under Article 3, the President refers the bill to the State Legislature for its views, but those views are NON-BINDING on Parliament.' },
+      { id: 4, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'Admission of a new state that was previously outside India (e.g., Sikkim in 1975) is done under which Article?', options: ['Article 1', 'Article 2', 'Article 3', 'Article 368'], a: 1, exp: 'Article 2 empowers Parliament to admit or establish new states that were not part of the Indian Union earlier.' },
+      { id: 5, topic: 'Union & Territory', examTag: 'SSC CGL', q: 'Who has the exclusive power to alter the name, area, or boundary of an existing Indian state?', options: ['State Legislature', 'President of India', 'Parliament of India', 'Supreme Court'], a: 2, exp: 'Only the Parliament of India can make internal territorial or name changes to states under Article 3.' },
+      { id: 6, topic: 'Union & Territory', examTag: 'MPSC', q: 'Laws made under Articles 2 and 3 are NOT considered Constitutional Amendments under Article 368. This is stated in:', options: ['Article 1', 'Article 4', 'Article 13', 'Article 368'], a: 1, exp: 'Article 4 clarifies that changes under Art 2 & 3 require only a Simple Majority and are not Article 368 amendments.' },
+      { id: 7, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'Which two Schedules are automatically modified when a new state is created under Article 2 or 3?', options: ['1st & 2nd', '1st & 4th', '2nd & 5th', '4th & 7th'], a: 1, exp: 'The 1st Schedule lists names of States/UTs, and the 4th Schedule allocates Rajya Sabha seats to them.' },
+      { id: 8, topic: 'Union & Territory', examTag: 'SSC CGL', q: 'Goa, earlier under Portuguese control, was integrated into India in 1961/62 using the power under:', options: ['Article 2', 'Article 3', 'Article 11', 'Article 370'], a: 0, exp: 'Since Goa was outside India at the commencement of the Constitution, Article 2 applied to admit it.' },
+      { id: 9, topic: 'Union & Territory', examTag: 'High-Yield', q: 'Can an Indian state legally secede from the Union of India?', options: ['Yes, by 2/3rd majority', 'Yes, with President approval', 'No, the Union is indestructible', 'Only if UN approves'], a: 2, exp: 'India is described as a "Union of States," meaning no state has the right to secede from the Union.' },
+      { id: 10, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'What majority is required in Parliament to pass a bill under Article 3?', options: ['Simple Majority', 'Special Majority', 'Absolute Majority', '2/3rd + half states'], a: 0, exp: 'Under Article 4, laws under Articles 2 and 3 are passed like ordinary legislation with a Simple Majority.' },
+      { id: 11, topic: 'Union & Territory', examTag: 'MPSC', q: 'Which Schedule deals with the allocation of seats in the Rajya Sabha to States and UTs?', options: ['First Schedule', 'Third Schedule', 'Fourth Schedule', 'Seventh Schedule'], a: 2, exp: 'The Fourth Schedule contains the allocation of seats in the Council of States (Rajya Sabha).' },
+      { id: 12, topic: 'Union & Territory', examTag: 'SSC CGL', q: 'If Parliament wants to rename "West Bengal", which Article is invoked?', options: ['Article 1', 'Article 2', 'Article 3', 'Article 4'], a: 2, exp: 'Changing the name of an existing state is an internal change governed by Article 3.' },
+      { id: 13, topic: 'Union & Territory', examTag: 'High-Yield', q: 'Sikkim became a full-fledged state of India in which year?', options: ['1961', '1971', '1975', '1987'], a: 2, exp: 'Sikkim was integrated into the Indian Union in 1975 as a separate state.' },
+      { id: 14, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'Which of the following is included in "Union of India"?', options: ['States only', 'States + UTs', 'UTs only', 'States + Acquired Territories'], a: 0, exp: 'Union of India is a narrower term covering only the States that form the Union.' },
+      { id: 15, topic: 'Union & Territory', examTag: 'MPSC', q: 'Which part of the Constitution contains Articles 1 to 4?', options: ['Part I', 'Part II', 'Part III', 'Part IV'], a: 0, exp: 'Part I of the Indian Constitution deals with the Union and its Territory (Articles 1–4).' },
+      { id: 16, topic: 'Union & Territory', examTag: 'SSC CGL', q: 'If a future territory is acquired by the Government of India, it falls under:', options: ['Union of India', 'Territory of India', 'Concurrent List', 'Article 3 only'], a: 1, exp: 'Territory of India includes States, UTs, and any other territory that India may acquire in the future.' },
+      { id: 17, topic: 'Union & Territory', examTag: 'High-Yield', q: 'Which constitutional body must give prior recommendation before introducing an Article 3 bill?', options: ['Prime Minister', 'Speaker of LS', 'President of India', 'Chief Justice'], a: 2, exp: 'A bill under Article 3 can only be introduced in Parliament with the prior recommendation of the President.' },
+      { id: 18, topic: 'Union & Territory', examTag: 'RRB NTPC', q: 'Which Schedule lists the names of all Indian States and Union Territories?', options: ['1st Schedule', '2nd Schedule', '4th Schedule', '8th Schedule'], a: 0, exp: 'The First Schedule specifies the names and territorial extent of all States and UTs.' },
+
+      // --- CITIZENSHIP (16 MCQs) ---
+      { id: 19, topic: 'Citizenship', examTag: 'RRB NTPC', q: 'Which Part of the Indian Constitution deals with Citizenship?', options: ['Part I', 'Part II', 'Part III', 'Part IVA'], a: 1, exp: 'Part II (Articles 5 to 11) deals with Citizenship in India.' },
+      { id: 20, topic: 'Citizenship', examTag: 'SSC CGL', q: 'Which set of Fundamental Rights is available EXCLUSIVELY to Indian citizens?', options: ['14, 15, 19, 21, 32', '15, 16, 19, 29, 30', '15, 17, 23, 25, 29', '16, 19, 21, 24, 30'], a: 1, exp: 'Articles 15, 16, 19, 29, and 30 are reserved strictly for citizens of India, not aliens/foreigners.' },
+      { id: 21, topic: 'Citizenship', examTag: 'MPSC', q: 'Under which Article does Parliament have the power to regulate the right of citizenship by law?', options: ['Article 8', 'Article 9', 'Article 10', 'Article 11'], a: 3, exp: 'Article 11 empowers Parliament to make provisions regarding acquisition and termination of citizenship.' },
+      { id: 22, topic: 'Citizenship', examTag: 'RRB NTPC', q: 'What kind of citizenship does the Indian Constitution provide?', options: ['Dual Citizenship', 'Single Citizenship', 'State-wise Citizenship', 'Zonal Citizenship'], a: 1, exp: 'India provides Single Citizenship (national only), unlike the federal dual citizenship of the USA.' },
+      { id: 23, topic: 'Citizenship', examTag: 'SSC CGL', q: 'A person voluntarily acquiring the citizenship of a foreign country ceases to be an Indian citizen under:', options: ['Article 7', 'Article 8', 'Article 9', 'Article 10'], a: 2, exp: 'Article 9 explicitly terminates Indian citizenship if a person voluntarily acquires citizenship of a foreign state.' },
+      { id: 24, topic: 'Citizenship', examTag: 'High-Yield', q: 'In which year was the Citizenship Act enacted by Parliament?', options: ['1950', '1952', '1955', '1962'], a: 2, exp: 'The Citizenship Act of 1955 details the modes of acquiring and losing Indian citizenship.' },
+      { id: 25, topic: 'Citizenship', examTag: 'RRB NTPC', q: 'Which is currently the only Indian state with an updated National Register of Citizens (NRC)?', options: ['West Bengal', 'Assam', 'Tripura', 'Meghalaya'], a: 1, exp: 'Assam is the only state with an updated NRC, largely linked to migration after the 1971 Bangladesh war.' },
+      { id: 26, topic: 'Citizenship', examTag: 'MPSC', q: 'Match Article 6 of the Constitution:', options: ['Domicile at commencement', 'Migrants from Pakistan to India', 'Migrants to Pakistan', 'Indians living abroad'], a: 1, exp: 'Article 6 provides citizenship rights to certain persons who migrated from Pakistan to India.' },
+      { id: 27, topic: 'Citizenship', examTag: 'SSC CGL', q: 'What is a citizen of a country that is currently at war with India called in Polity?', options: ['Friendly Alien', 'Enemy Alien', 'Refugee', 'Stateless Person'], a: 1, exp: 'An Enemy Alien is a subject of a country at war with India and enjoys fewer legal protections.' },
+      { id: 28, topic: 'Citizenship', examTag: 'High-Yield', q: 'The first NRC in India was prepared following the Census of:', options: ['1941', '1951', '1961', '1971'], a: 1, exp: 'India first prepared the National Register of Citizens after the 1951 Census.' },
+      { id: 29, topic: 'Citizenship', examTag: 'RRB NTPC', q: 'Which Article covers citizenship rights of persons of Indian origin residing outside India?', options: ['Article 5', 'Article 6', 'Article 7', 'Article 8'], a: 3, exp: 'Article 8 deals with PIOs (Persons of Indian Origin) residing outside India.' },
+      { id: 30, topic: 'Citizenship', examTag: 'MPSC', q: 'Consider statements about Citizenship:\n1. Articles 5–11 specify termination rules after 1955.\n2. CAA 2019 is an amendment to the Citizenship Act of 1955.\nWhich is/are correct?', options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'], a: 1, exp: 'Articles 5–11 only cover commencement; detailed rules come from the 1955 Act, which CAA 2019 amended.' },
+      { id: 31, topic: 'Citizenship', examTag: 'SSC CGL', q: 'Which Article deals with citizenship at the commencement of the Constitution (26 Jan 1950)?', options: ['Article 5', 'Article 6', 'Article 9', 'Article 11'], a: 0, exp: 'Article 5 defines citizenship based on domicile in India at the commencement of the Constitution.' },
+      { id: 32, topic: 'Citizenship', examTag: 'High-Yield', q: 'Which Article ensures the continuance of the rights of citizenship?', options: ['Article 7', 'Article 8', 'Article 10', 'Article 11'], a: 2, exp: 'Article 10 guarantees continuance of citizenship rights subject to laws made by Parliament.' },
+      { id: 33, topic: 'Citizenship', examTag: 'RRB NTPC', q: 'Who can amend laws related to Indian citizenship?', options: ['State Legislatures', 'Parliament of India', 'Supreme Court', 'Home Minister alone'], a: 1, exp: 'Under Article 11, only the Parliament of India can legislate on citizenship.' },
+      { id: 34, topic: 'Citizenship', examTag: 'MPSC', q: 'Which Article deals with rights of certain migrants to Pakistan?', options: ['Article 5', 'Article 6', 'Article 7', 'Article 8'], a: 2, exp: 'Article 7 covers migrants who moved to Pakistan after 1 March 1947 and later returned.' },
+
+      // --- PREAMBLE (16 MCQs) ---
+      { id: 35, topic: 'Preamble', examTag: 'RRB NTPC', q: 'Which Amendment added Socialist, Secular, and Integrity to the Preamble?', options: ['40th Amendment', '42nd Amendment', '44th Amendment', '86th Amendment'], a: 1, exp: 'The 42nd Constitutional Amendment Act, 1976 added the 3 words: Socialist, Secular, and Integrity.' },
+      { id: 36, topic: 'Preamble', examTag: 'SSC CGL', q: 'How many times has the Preamble of the Indian Constitution been amended so far?', options: ['Never', 'Once', 'Twice', 'Thrice'], a: 1, exp: 'The Preamble has been amended ONLY ONCE, by the 42nd Amendment Act of 1976.' },
+      { id: 37, topic: 'Preamble', examTag: 'MPSC', q: 'What is the correct sequence of the Nature of the Indian State in the Preamble?', options: ['Sovereign, Secular, Socialist, Democratic, Republic', 'Sovereign, Socialist, Secular, Democratic, Republic', 'Socialist, Sovereign, Secular, Republic, Democratic', 'Democratic, Sovereign, Socialist, Secular, Republic'], a: 1, exp: 'The exact order is SSSDR: Sovereign, Socialist, Secular, Democratic, Republic.' },
+      { id: 38, topic: 'Preamble', examTag: 'RRB NTPC', q: 'According to the Preamble, what is the Source of Authority of the Indian Constitution?', options: ['The Parliament', 'The Supreme Court', 'We, the People of India', 'The President'], a: 2, exp: 'The opening words "We, the People of India" establish that ultimate authority rests with the citizens.' },
+      { id: 39, topic: 'Preamble', examTag: 'SSC CGL', q: 'Which date is mentioned in the Preamble as the Date of Adoption / Enactment?', options: ['15 Aug 1947', '26 Nov 1949', '26 Jan 1950', '26 Jan 1930'], a: 1, exp: '26 November 1949 is the date of adoption/enactment, now celebrated as Constitution Day.' },
+      { id: 40, topic: 'Preamble', examTag: 'MPSC', q: 'How many types of Liberty are mentioned in the Preamble?', options: ['3', '4', '5', '6'], a: 2, exp: 'Five types of Liberty: Thought, Expression, Belief, Faith, and Worship.' },
+      { id: 41, topic: 'Preamble', examTag: 'RRB NTPC', q: 'Which of the following is NOT one of the three types of Justice in the Preamble?', options: ['Social', 'Economic', 'Political', 'Religious'], a: 3, exp: 'The Preamble guarantees Social, Economic, and Political justice—not Religious justice.' },
+      { id: 42, topic: 'Preamble', examTag: 'SSC CGL', q: 'The term "Republic" in the Preamble means that:', options: ['India has no king/queen; Head of State is elected', 'Parliament is supreme', 'Judiciary is elected', 'States are independent'], a: 0, exp: 'A Republic has an elected Head of State (the President of India), not a hereditary monarch.' },
+      { id: 43, topic: 'Preamble', examTag: 'High-Yield', q: 'Why did India wait until 26 January 1950 to enforce the Constitution?', options: ['Printing took 2 months', 'To honor 26 Jan 1930 Purna Swaraj', 'British refused earlier', 'Election was pending'], a: 1, exp: '26 January 1930 was celebrated as Independence Day (Purna Swaraj) by the Indian National Congress.' },
+      { id: 44, topic: 'Preamble', examTag: 'RRB NTPC', q: 'Constitution Day in India is celebrated every year on:', options: ['26 January', '15 August', '26 November', '2 October'], a: 2, exp: 'Constitution Day marks the adoption of the Constitution on 26 November 1949.' },
+      { id: 45, topic: 'Preamble', examTag: 'MPSC', q: 'Which Equality is mentioned in the Preamble?', options: ['Status and Opportunity', 'Income and Wealth', 'Property and Power', 'Education and Health'], a: 0, exp: 'The Preamble secures Equality of Status and of Opportunity.' },
+      { id: 46, topic: 'Preamble', examTag: 'SSC CGL', q: 'Which word in the Preamble signifies the spirit of brotherhood?', options: ['Liberty', 'Integrity', 'Fraternity', 'Secular'], a: 2, exp: 'Fraternity means brotherhood, assuring the dignity of the individual and unity/integrity of the nation.' },
+      { id: 47, topic: 'Preamble', examTag: 'High-Yield', q: 'In which year was the 42nd Constitutional Amendment Act passed?', options: ['1972', '1975', '1976', '1978'], a: 2, exp: 'The 42nd Amendment Act was enacted in 1976.' },
+      { id: 48, topic: 'Preamble', examTag: 'RRB NTPC', q: 'What does "Secular" mean in the Indian context?', options: ['Anti-religion', 'One official state religion', 'State treats all religions equally', 'Religion banned in public'], a: 2, exp: 'Secular means India has no official state religion and respects all religions equally.' },
+      { id: 49, topic: 'Preamble', examTag: 'MPSC', q: 'Which of these words was NOT added by the 42nd Amendment?', options: ['Socialist', 'Secular', 'Republic', 'Integrity'], a: 2, exp: 'Republic was in the original 1949 Preamble; Socialist, Secular, and Integrity were added in 1976.' },
+      { id: 50, topic: 'Preamble', examTag: 'SSC CGL', q: 'Which dimension of the Preamble describes Justice, Liberty, Equality, and Fraternity?', options: ['Source of Authority', 'Nature of State', 'Objectives', 'Enforcement Date'], a: 2, exp: 'Justice, Liberty, Equality, and Fraternity represent the Objectives of the Constitution.' },
+
+      // --- FUNDAMENTAL RIGHTS (36 MCQs) ---
+      { id: 51, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Which Part of the Constitution is known as the "Magna Carta of India"?', options: ['Part II', 'Part III', 'Part IV', 'Part V'], a: 1, exp: 'Part III (Fundamental Rights, Articles 12–35) is called the Magna Carta of India.' },
+      { id: 52, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Right to Property was removed from Fundamental Rights by which Amendment?', options: ['42nd (1976)', '44th (1978)', '86th (2002)', '73rd (1992)'], a: 1, exp: 'The 44th Amendment (1978) removed Art 31 and made it a Legal Right under Art 300A (Part XII).' },
+      { id: 53, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Which Article is called the "Heart and Soul of the Indian Constitution"?', options: ['Article 14', 'Article 19', 'Article 21', 'Article 32'], a: 3, exp: 'Article 32 (Right to Constitutional Remedies) empowers citizens to move the SC for FR enforcement.' },
+      { id: 54, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'What is the Latin meaning of the writ "Habeas Corpus"?', options: ['We command', 'To have the body of', 'To forbid', 'By what authority'], a: 1, exp: 'Habeas Corpus means "to have the body of" and protects against illegal detention.' },
+      { id: 55, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which writ is issued by a higher court to a public official asking them to perform their official duty?', options: ['Mandamus', 'Prohibition', 'Quo Warranto', 'Habeas Corpus'], a: 0, exp: 'Mandamus ("We command") directs a public official to perform a duty they failed to do.' },
+      { id: 56, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Which writ literally means "By what authority"?', options: ['Certiorari', 'Prohibition', 'Quo Warranto', 'Mandamus'], a: 2, exp: 'Quo Warranto checks the legality of a person’s claim to hold a public office.' },
+      { id: 57, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Which writ can be issued to STOP a lower court from exceeding its jurisdiction?', options: ['Mandamus', 'Prohibition', 'Habeas Corpus', 'Quo Warranto'], a: 1, exp: 'Prohibition ("To forbid") prevents a lower court or tribunal from acting beyond its jurisdiction.' },
+      { id: 58, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which writ transfers a pending case to a higher court or quashes a lower court’s order?', options: ['Certiorari', 'Mandamus', 'Quo Warranto', 'Habeas Corpus'], a: 0, exp: 'Certiorari ("To be certified") is issued to transfer a case or quash an order lacking jurisdiction.' },
+      { id: 59, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Abolition of Untouchability is guaranteed under which Article?', options: ['Article 15', 'Article 16', 'Article 17', 'Article 18'], a: 2, exp: 'Article 17 abolishes untouchability in any form; conviction can disqualify a person from MP/MLA elections.' },
+      { id: 60, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which two categories of titles are EXCEPTIONS allowed under Article 18?', options: ['Royal & Political', 'Military & Academic', 'Sports & Business', 'Social & Religious'], a: 1, exp: 'Article 18 abolishes titles except Military and Academic distinctions.' },
+      { id: 61, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Under Article 14, "Equality before Law" is of _____ origin, while "Equal Protection of Laws" is of _____ origin.', options: ['American, British', 'British, American', 'Japanese, Irish', 'USSR, French'], a: 1, exp: 'Equality before Law is British (negative); Equal Protection of Laws is American (positive, "like treated alike").' },
+      { id: 62, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Article 15 prohibits discrimination on how many grounds?', options: ['3', '4', '5', '6'], a: 2, exp: 'Five grounds: Religion, Race, Caste, Sex, and Place of Birth.' },
+      { id: 63, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Equal opportunity in public employment is guaranteed by:', options: ['Article 14', 'Article 15', 'Article 16', 'Article 17'], a: 2, exp: 'Article 16 ensures equality of opportunity in matters of public employment.' },
+      { id: 64, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Right to Education (Article 21A) for children aged 6–14 was added by:', options: ['42nd Amend 1976', '44th Amend 1978', '86th Amend 2002', '97th Amend 2011'], a: 2, exp: 'The 86th Constitutional Amendment Act, 2002 added Article 21A.' },
+      { id: 65, topic: 'Fundamental Rights', examTag: 'MPSC', q: '"Procedure Established by Law" in Article 21 is borrowed from which country?', options: ['USA', 'UK', 'Japan', 'Ireland'], a: 2, exp: 'Procedure Established by Law is of Japanese origin; Due Process of Law is American (evolved via Maneka Gandhi case).' },
+      { id: 66, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Within how many hours must an arrested person (punitive) be produced before a magistrate?', options: ['12 hours', '24 hours', '48 hours', '72 hours'], a: 1, exp: 'Under Article 22, an arrested person must be produced before a magistrate within 24 hours (excluding travel time).' },
+      { id: 67, topic: 'Fundamental Rights', examTag: 'High-Yield', q: 'What is the maximum period of Preventive Detention without an Advisory Board report?', options: ['1 month', '2 months', '3 months', '6 months'], a: 2, exp: 'Article 22 limits preventive detention to 3 months unless a High Court judges Advisory Board approves extension.' },
+      { id: 68, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Which Article prohibits human trafficking and forced labour (begar)?', options: ['Article 21', 'Article 22', 'Article 23', 'Article 24'], a: 2, exp: 'Article 23 prohibits trafficking in human beings and forced labour.' },
+      { id: 69, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Article 24 prohibits employment of children below what age in factories and mines?', options: ['12 years', '14 years', '16 years', '18 years'], a: 1, exp: 'Article 24 bans employment of children under 14 years in hazardous work.' },
+      { id: 70, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Which of the following is NOT included in Article 25’s four freedoms?', options: ['Conscience', 'Profess', 'Propagate', 'Convert'], a: 3, exp: 'Article 25 grants freedom to conscience, profess, practice, and propagate — it does NOT grant a right to convert others.' },
+      { id: 71, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'No person shall be compelled to pay taxes for promoting a particular religion under:', options: ['Article 25', 'Article 26', 'Article 27', 'Article 28'], a: 2, exp: 'Article 27 bans religious promotion taxes, though secular administration fees are allowed.' },
+      { id: 72, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which Article protects the right of minorities to establish and administer educational institutions?', options: ['Article 28', 'Article 29', 'Article 30', 'Article 31'], a: 2, exp: 'Article 30 specifically empowers religious and linguistic minorities to establish and administer educational institutions.' },
+      { id: 73, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Compare Art 32 (SC) and Art 226 (HC). Which has a WIDER writ jurisdiction?', options: ['Supreme Court (Art 32)', 'High Court (Art 226)', 'Both are equal', 'Neither'], a: 1, exp: 'High Court under Art 226 can issue writs for BOTH Fundamental Rights and Legal Rights; SC under Art 32 only for FRs.' },
+      { id: 74, topic: 'Fundamental Rights', examTag: 'High-Yield', q: 'No person shall be compelled to be a witness against himself (no self-incrimination) is in:', options: ['Article 19', 'Article 20', 'Article 21', 'Article 22'], a: 1, exp: 'Article 20 protects against ex-post facto laws, double jeopardy, and self-incrimination.' },
+      { id: 75, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'How many freedoms are guaranteed under Article 19(1)?', options: ['4', '5', '6', '7'], a: 2, exp: 'Article 19(1) guarantees 6 freedoms (speech/expression, assembly, association, movement, residence, profession).' },
+      { id: 76, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which Article defines "The State" for the purpose of Part III?', options: ['Article 11', 'Article 12', 'Article 13', 'Article 14'], a: 1, exp: 'Article 12 defines "State" (Executive & Legislative; Judiciary generally excluded unless administrative).' },
+      { id: 77, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Which Article declares laws inconsistent with Fundamental Rights as null and void (Judicial Review)?', options: ['Article 12', 'Article 13', 'Article 31', 'Article 32'], a: 1, exp: 'Article 13 provides the basis for Judicial Review over laws violating Fundamental Rights.' },
+      { id: 78, topic: 'Fundamental Rights', examTag: 'High-Yield', q: 'In which landmark case did the SC expand Article 21 toward "Due Process of Law"?', options: ['Berubari Case', 'Maneka Gandhi Case', 'Golaknath Case', 'Minerva Mills'], a: 1, exp: 'In Maneka Gandhi vs Union of India, the SC introduced fair, just, and reasonable due process into Art 21.' },
+      { id: 79, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Under which Article is Right to Property placed today?', options: ['Article 31', 'Article 300A', 'Article 368', 'Article 21A'], a: 1, exp: 'Right to Property is now a legal right under Article 300A in Part XII.' },
+      { id: 80, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which Article prohibits religious instruction in wholly State-maintained educational institutions?', options: ['Article 25', 'Article 26', 'Article 27', 'Article 28'], a: 3, exp: 'Article 28 prohibits religious instruction in institutions wholly maintained out of State funds.' },
+      { id: 81, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'Which Fundamental Right protects conservation of distinct language, script, or culture?', options: ['Article 25', 'Article 29', 'Article 30', 'Article 32'], a: 1, exp: 'Article 29 grants any section of citizens the right to conserve its distinct language, script, or culture.' },
+      { id: 82, topic: 'Fundamental Rights', examTag: 'High-Yield', q: 'Which writ is NOT available against a private individual?', options: ['Habeas Corpus', 'Mandamus', 'None of these', 'Both'], a: 1, exp: 'Mandamus can only be issued against public officials with statutory duties, not private individuals.' },
+      { id: 83, topic: 'Fundamental Rights', examTag: 'RRB NTPC', q: 'Freedom to manage religious affairs is provided by:', options: ['Article 25', 'Article 26', 'Article 27', 'Article 28'], a: 1, exp: 'Article 26 grants religious denominations freedom to manage religious affairs and property.' },
+      { id: 84, topic: 'Fundamental Rights', examTag: 'SSC CGL', q: 'Which Article is violated if someone is forced to work without pay (begar)?', options: ['Article 17', 'Article 19', 'Article 23', 'Article 24'], a: 2, exp: 'Article 23 explicitly prohibits begar (forced labour) and human trafficking.' },
+      { id: 85, topic: 'Fundamental Rights', examTag: 'MPSC', q: 'The Child Labour (Prohibition and Regulation) Act was enacted in:', options: ['1956', '1976', '1986', '2002'], a: 2, exp: 'Enacted in 1986 to enforce the mandate of Article 24.' },
+      { id: 86, topic: 'Fundamental Rights', examTag: 'High-Yield', q: 'If a citizen’s Article 19 is violated, can they approach the Supreme Court directly?', options: ['No, HC first', 'Yes, under Art 32', 'Only with PM nod', 'Only after 30 days'], a: 1, exp: 'Yes, Article 32 itself is a Fundamental Right allowing direct access to the Supreme Court.' },
+
+      // --- DPSP & FUNDAMENTAL DUTIES (18 MCQs) ---
+      { id: 87, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: 'Fundamental Duties were added to the Constitution on the recommendation of which Committee?', options: ['Sarkaria Committee', 'Swaran Singh Committee', 'Balwant Rai Committee', 'Verma Committee'], a: 1, exp: 'The Swaran Singh Committee recommended Fundamental Duties, added by the 42nd Amendment (1976).' },
+      { id: 88, topic: 'DPSP & Duties', examTag: 'SSC CGL', q: 'Which country inspired India’s Fundamental Duties?', options: ['USA', 'UK', 'USSR (Russia)', 'Ireland'], a: 2, exp: 'Fundamental Duties (Part IVA, Art 51A) were inspired by the Constitution of the USSR.' },
+      { id: 89, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: 'How many Fundamental Duties are currently listed in Article 51A?', options: ['10', '11', '12', '9'], a: 1, exp: 'Originally 10 duties in 1976; the 11th duty (education for 6–14 yrs) was added by the 86th Amendment (2002).' },
+      { id: 90, topic: 'DPSP & Duties', examTag: 'MPSC', q: 'Which Amendment added Article 39A (Free Legal Aid) and Article 48A (Protect Environment)?', options: ['42nd (1976)', '44th (1978)', '86th (2002)', '97th (2011)'], a: 0, exp: 'The 42nd Amendment (1976) added Art 39(f), 39A, 43A, and 48A to the DPSPs.' },
+      { id: 91, topic: 'DPSP & Duties', examTag: 'SSC CGL', q: 'Article 40 of DPSP directs the State to organize:', options: ['Free legal aid', 'Village Panchayats', 'Co-operative societies', 'Uniform Civil Code'], a: 1, exp: 'Article 40 (Gandhian principle) directs organization of Village Panchayats, later formalized by the 73rd Amendment (1992).' },
+      { id: 92, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: 'Which Amendment added Article 43B to promote co-operative societies?', options: ['42nd', '44th', '86th', '97th'], a: 3, exp: 'The 97th Constitutional Amendment Act, 2011 inserted Article 43B in Part IV.' },
+      { id: 93, topic: 'DPSP & Duties', examTag: 'MPSC', q: 'Consider statements about DPSP:\n1. They are justiciable in nature.\n2. They aim to establish a Welfare State.\nWhich is/are correct?', options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'], a: 1, exp: 'DPSPs are NON-justiciable (courts cannot enforce them) and aim to create a Welfare State.' },
+      { id: 94, topic: 'DPSP & Duties', examTag: 'SSC CGL', q: 'Which Amendment added Article 38(2) to minimize inequalities in income, status, and opportunities?', options: ['42nd (1976)', '44th (1978)', '86th (2002)', '97th (2011)'], a: 1, exp: 'The 44th Amendment Act, 1978 added Art 38(2).' },
+      { id: 95, topic: 'DPSP & Duties', examTag: 'High-Yield', q: 'Are Fundamental Duties legally enforceable (justiciable)?', options: ['Yes', 'No, they are moral obligations', 'Only in emergencies', 'Only for MPs'], a: 1, exp: 'Like DPSPs, Fundamental Duties in Part IVA are non-justiciable moral obligations.' },
+      { id: 96, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: 'Which Article covers participation of workers in the management of industries?', options: ['Article 39A', 'Article 40', 'Article 43A', 'Article 48A'], a: 2, exp: 'Article 43A was added by the 42nd Amendment (1976) for workers’ participation in management.' },
+      { id: 97, topic: 'DPSP & Duties', examTag: 'SSC CGL', q: 'The 11th Fundamental Duty (education for children aged 6–14) was added in:', options: ['1976', '1978', '2002', '2011'], a: 2, exp: 'Added by the 86th Constitutional Amendment Act, 2002.' },
+      { id: 98, topic: 'DPSP & Duties', examTag: 'MPSC', q: 'Fundamental Duties apply to:', options: ['Both citizens & foreigners', 'Indian citizens only', 'Government officials only', 'NRIs only'], a: 1, exp: 'Fundamental Duties under Article 51A apply strictly to citizens of India.' },
+      { id: 99, topic: 'DPSP & Duties', examTag: 'High-Yield', q: 'Which Part of the Constitution contains the DPSPs (Articles 36–51)?', options: ['Part III', 'Part IV', 'Part IVA', 'Part V'], a: 1, exp: 'Part IV contains the Directive Principles of State Policy.' },
+      { id: 100, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: '73rd Constitutional Amendment Act (1992) gave constitutional status to:', options: ['Co-operative societies', 'Panchayati Raj', 'Fundamental Duties', 'Right to Education'], a: 1, exp: 'The 73rd Amendment (1992) implemented Article 40 by establishing Panchayati Raj Institutions.' },
+      { id: 101, topic: 'DPSP & Duties', examTag: 'SSC CGL', q: 'Which ideology is NOT one of the three broad classifications of DPSP?', options: ['Socialist', 'Gandhian', 'Liberal-Intellectual', 'Communist'], a: 3, exp: 'DPSPs are classified into Socialist, Gandhian, and Liberal-Intellectual principles.' },
+      { id: 102, topic: 'DPSP & Duties', examTag: 'MPSC', q: 'Why were Fundamental Duties placed in Part IVA rather than Part III?', options: ['Part III is too long', 'Part III is legally justiciable', 'President refused', 'USSR had Part IVA'], a: 1, exp: 'Placing them in Part III would have made them justiciable; Part IVA keeps them non-justiciable like Part IV.' },
+      { id: 103, topic: 'DPSP & Duties', examTag: 'High-Yield', q: 'Which Article mentions early childhood care and education (modified by 86th Amend)?', options: ['Article 40', 'Article 43B', 'Article 45', 'Article 48A'], a: 2, exp: 'Article 45 deals with early childhood care and education.' },
+      { id: 104, topic: 'DPSP & Duties', examTag: 'RRB NTPC', q: 'Which Act was enacted following the environmental DPSP in Article 48A?', options: ['Wildlife Protection Act 1972', 'RTI Act 2005', 'CAA 2019', 'RPA 1951'], a: 0, exp: 'The Wildlife Protection Act (1972) and Forest Conservation Act (1980) reflect environmental DPSPs.' },
+
+      // --- PARLIAMENT INTRO (16 MCQs) ---
+      { id: 105, topic: 'Parliament', examTag: 'RRB NTPC', q: 'Which of the following are the THREE organs of the Indian Parliament?', options: ['LS, RS, Prime Minister', 'LS, RS, President', 'LS, RS, Chief Justice', 'Cabinet, LS, RS'], a: 1, exp: 'The Parliament of India consists of the President, the Council of States (RS), and the House of the People (LS).' },
+      { id: 106, topic: 'Parliament', examTag: 'SSC CGL', q: 'The Council of Ministers is collectively responsible to:', options: ['The President', 'The Rajya Sabha', 'The Lok Sabha ONLY', 'The Parliament as a whole'], a: 2, exp: 'Under the parliamentary system, the Council of Ministers is collectively responsible strictly to the Lok Sabha.' },
+      { id: 107, topic: 'Parliament', examTag: 'MPSC', q: 'In which year were the Hindi names "Rajya Sabha" and "Lok Sabha" officially adopted?', options: ['1950', '1952', '1954', '1956'], a: 2, exp: 'Originally called Council of States & House of the People, the Hindi names were adopted in 1954.' },
+      { id: 108, topic: 'Parliament', examTag: 'RRB NTPC', q: 'What is the MAXIMUM permissible strength of the Rajya Sabha?', options: ['245', '250', '252', '238'], a: 1, exp: 'The maximum strength of Rajya Sabha is 250 (238 elected + 12 nominated).' },
+      { id: 109, topic: 'Parliament', examTag: 'SSC CGL', q: 'How many members are nominated to the Rajya Sabha by the President?', options: ['2', '10', '12', '15'], a: 2, exp: '12 eminent persons are nominated for contributions in Art, Literature, Science, and Social Service.' },
+      { id: 110, topic: 'Parliament', examTag: 'MPSC', q: 'A resolution for the removal of the Vice-President of India MUST be initiated in:', options: ['Lok Sabha only', 'Rajya Sabha only', 'Either House', 'Joint Sitting'], a: 1, exp: 'Since the Vice-President is the ex-officio Chairman of the Rajya Sabha, removal must start in RS only.' },
+      { id: 111, topic: 'Parliament', examTag: 'RRB NTPC', q: 'Which three Union Territories have representation in the Rajya Sabha?', options: ['Delhi, Goa, J&K', 'Delhi, Puducherry, J&K', 'Delhi, Chandigarh, Ladakh', 'Puducherry, Lakshadweep, J&K'], a: 1, exp: 'Only Delhi, Puducherry, and Jammu & Kashmir have Rajya Sabha seats among UTs.' },
+      { id: 112, topic: 'Parliament', examTag: 'SSC CGL', q: 'Who summons, prorogues both houses, and dissolves the Lok Sabha?', options: ['Prime Minister', 'Speaker of LS', 'President of India', 'Chief Justice'], a: 2, exp: 'The President performs the constitutional functions of summoning, proroguing, and dissolving Lok Sabha.' },
+      { id: 113, topic: 'Parliament', examTag: 'High-Yield', q: 'What is the CURRENT strength of the Rajya Sabha?', options: ['238', '245', '250', '252'], a: 1, exp: 'The Rajya Sabha currently has 245 members.' },
+      { id: 114, topic: 'Parliament', examTag: 'MPSC', q: 'In which of the following do Lok Sabha and Rajya Sabha NOT have equal powers?', options: ['Ordinary Bills', 'Constitutional Amendment Bills', 'Impeachment of President', 'Removal of Vice-President (initiation)'], a: 3, exp: 'VP removal can only be initiated in the Rajya Sabha, giving it an exclusive power over initiation.' },
+      { id: 115, topic: 'Parliament', examTag: 'RRB NTPC', q: 'Members of the Rajya Sabha from States are elected by:', options: ['Direct public vote', 'Elected MLAs (indirectly)', 'The Governor', 'Lok Sabha MPs'], a: 1, exp: 'Rajya Sabha members are elected indirectly by the elected members of State Legislative Assemblies (MLAs).' },
+      { id: 116, topic: 'Parliament', examTag: 'SSC CGL', q: 'Which House is called the "First Chamber" or "Popular House"?', options: ['Rajya Sabha', 'Lok Sabha', 'Vidhan Parishad', 'Cabinet'], a: 1, exp: 'Lok Sabha (House of the People) is the Lower House, First Chamber, and Popular House.' },
+      { id: 117, topic: 'Parliament', examTag: 'High-Yield', q: 'Which of the following is NOT a field for Rajya Sabha nomination?', options: ['Art', 'Literature', 'Sports only', 'Social Service'], a: 2, exp: 'The 4 constitutional fields are Art, Literature, Science, and Social Service.' },
+      { id: 118, topic: 'Parliament', examTag: 'MPSC', q: 'Parliament is part of which Part of the Indian Constitution?', options: ['Part IV', 'Part IVA', 'Part V', 'Part VI'], a: 2, exp: 'Union Parliament falls under Part V of the Indian Constitution.' },
+      { id: 119, topic: 'Parliament', examTag: 'RRB NTPC', q: 'India follows which form of government?', options: ['Presidential', 'Parliamentary', 'Absolute Monarchy', 'Direct Democracy'], a: 1, exp: 'India adopted the Parliamentary system of government (inspired by Britain).' },
+      { id: 120, topic: 'Parliament', examTag: 'SSC CGL', q: 'In which matter does Lok Sabha equal Rajya Sabha?', options: ['Money Bill', 'No-Confidence Motion', 'Constitutional Amendment Bill', 'Demand for Grants'], a: 2, exp: 'Both Lok Sabha and Rajya Sabha hold equal powers in passing Constitutional Amendment Bills.' }
+    ];
+
+    // =========================================================================
+    // 4. EXAM MODE LOCAL SESSION STATE
+    // =========================================================================
+    let examFilters = { topic: 'All', tag: 'All', count: 25 };
+    let examSession = { active: false, list: [], currentIdx: 0, timerOn: true, seconds: 0, interval: null, instantFeedback: true, answers: {} };
+    let microState = { topic: TOPICS[0], answers: {} };
+
+    // =========================================================================
+    // 5. UTILITY & HEADER FUNCTIONS
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateHeaderStats() {
+      const attemptedCount = Object.keys(state.attempted).length;
+      const correctCount = Object.entries(state.attempted).filter(([id, ans]) => {
+        const q = QUESTIONS.find(x => x.id === Number(id));
+        return q && q.a === ans;
+      }).length;
+      const accuracy = attemptedCount ? Math.round((correctCount / attemptedCount) * 100) : 0;
+      const mastery = Math.round((correctCount / QUESTIONS.length) * 100);
+
+      document.getElementById('topMasteryPct').textContent = mastery + '%';
+      document.getElementById('topMasteryBar').style.width = mastery + '%';
+      document.getElementById('topAttempted').textContent = `${attemptedCount}/${QUESTIONS.length}`;
+      document.getElementById('topAccuracy').textContent = accuracy + '%';
+      document.getElementById('topStreak').textContent = state.streak;
+
+      document.getElementById('mobMasteryPct').textContent = mastery + '%';
+      document.getElementById('mobAttempted').textContent = `${attemptedCount}/${QUESTIONS.length}`;
+      document.getElementById('mobAccuracy').textContent = accuracy + '%';
+      document.getElementById('mobStreak').textContent = state.streak;
+
+      const badge = document.getElementById('sidebarWeakBadge');
+      const totalWeak = new Set([...state.wrongIds, ...state.bookmarks]).size;
+      if (totalWeak > 0) {
+        badge.textContent = totalWeak;
+        badge.classList.remove('hidden');
+      } else badge.classList.add('hidden');
+    }
+
+    function recordAnswer(qId, selectedIdx) {
+      const q = QUESTIONS.find(x => x.id === qId);
+      if (!q) return;
+      state.attempted[qId] = selectedIdx;
+      if (selectedIdx === q.a) {
+        state.streak += 1;
+        state.wrongIds = state.wrongIds.filter(id => id !== qId);
+      } else {
+        state.streak = 0;
+        if (!state.wrongIds.includes(qId)) state.wrongIds.push(qId);
+      }
+      saveState();
+    }
+
+    function toggleBookmark(qId) {
+      if (state.bookmarks.includes(qId)) state.bookmarks = state.bookmarks.filter(id => id !== qId);
+      else state.bookmarks.push(qId);
+      saveState();
+      renderView();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (examSession.interval) {
+        clearInterval(examSession.interval);
+        examSession.interval = null;
+      }
+    }
+
+    // =========================================================================
+    // 6. VIEW RENDERERS
+    // =========================================================================
+    function renderView() {
+      const main = document.getElementById('mainContent');
+      // Update sidebar active state
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      if (state.activeTab === 'learn') renderLearn(main);
+      else if (state.activeTab === 'micro') renderMicro(main);
+      else if (state.activeTab === 'exam') renderExam(main);
+      else if (state.activeTab === 'weak') renderWeak(main);
+    }
+
+    // --- TAB 1: LEARN MODULES ---
+    function renderLearn(container) {
+      const mod = MODULES[state.activeModule] || MODULES[0];
+      container.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Learn Modules</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Crisp, exam-ready notes with exact Articles, Amendments & comparison tables.</p>
+            </div>
+            <button onclick="switchTab('micro')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition-colors">
+              Practice This Topic ⚡
+            </button>
+          </div>
+
+          <!-- Module Selector Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${MODULES.map((m, idx) => `
+              <button onclick="selectModule(${idx})" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                idx === state.activeModule
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+              }">${idx + 1}. ${m.title.replace(/^Module \d+:\s*/, '')}</button>
+            `).join('')}
+          </div>
+
+          <!-- Active Module Content -->
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <h3 class="text-lg sm:text-xl font-bold">${mod.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${mod.badge}</span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex gap-2 items-start">
+              <span class="text-base leading-none">💡</span>
+              <span><b>Quick Anchor:</b> ${mod.hook}</span>
+            </div>
+
+            ${mod.html}
+          </section>
+
+          <!-- Prev/Next Module Navigation -->
+          <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+            <button ${state.activeModule === 0 ? 'disabled' : ''} onclick="selectModule(${state.activeModule - 1})" class="px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 hover:border-indigo-500">← Previous</button>
+            <span class="text-xs text-slate-500">Module ${state.activeModule + 1} of ${MODULES.length}</span>
+            <button ${state.activeModule === MODULES.length - 1 ? 'disabled' : ''} onclick="selectModule(${state.activeModule + 1})" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white disabled:opacity-40 hover:bg-indigo-700">Next →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 2: TOPIC MICRO-QUIZZES ---
+    function renderMicro(container) {
+      const qs = QUESTIONS.filter(q => q.topic === microState.topic).slice(0, 8);
+      container.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Topic Micro-Quizzes</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Fast 8-question drills to lock in each chapter right after reading.</p>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${TOPICS.map(t => `
+              <button onclick="selectMicroTopic('${t}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                microState.topic === t
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+              }">${t}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-4">
+            ${qs.map((q, i) => renderQuestionCard(q, i + 1, microState.answers[q.id], 'micro')).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(q, num, userChoice, mode) {
+      const answered = userChoice !== undefined;
+      const isBookmarked = state.bookmarks.includes(q.id);
+      const tagColor = q.examTag === 'MPSC' ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
+        : q.examTag === 'SSC CGL' ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+        : q.examTag === 'RRB NTPC' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-400">Q${num}.</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${tagColor}">${q.examTag}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${q.topic}</span>
+            </div>
+            <button onclick="toggleBookmark(${q.id})" title="Bookmark question" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+              ${isBookmarked ? '⭐' : '☆'}
+            </button>
+          </div>
+          <p class="text-sm sm:text-base font-semibold whitespace-pre-line leading-snug">${q.q}</p>
+          <div class="grid sm:grid-cols-2 gap-2.5 pt-1">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50/50 dark:bg-slate-850/50';
+              if (answered) {
+                if (idx === q.a) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold';
+                else if (idx === userChoice) cls = 'border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-200';
+                else cls = 'border-slate-200 dark:border-slate-800 opacity-50';
+              }
+              return `
+                <button ${answered ? 'disabled' : ''} onclick="answerQuestion(${q.id}, ${idx}, '${mode}')" class="text-left p-3 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-2.5 ${cls}">
+                  <span class="w-6 h-6 rounded-full border border-current/25 flex items-center justify-center text-[11px] font-bold shrink-0">${String.fromCharCode(65 + idx)}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div class="mt-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-850 text-xs sm:text-sm text-slate-700 dark:text-slate-300 border-l-4 ${userChoice === q.a ? 'border-emerald-500' : 'border-rose-500'}">
+              <b>${userChoice === q.a ? 'Correct!' : 'Explanation:'}</b> ${q.exp}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // --- TAB 3: EXAM MODE (120+ MCQs) ---
+    function renderExam(container) {
+      if (examSession.active) {
+        renderActiveExam(container);
+        return;
+      }
+
+      const tags = ['All', 'RRB NTPC', 'SSC CGL', 'MPSC', 'High-Yield'];
+      const filteredCount = QUESTIONS.filter(q =>
+        (examFilters.topic === 'All' || q.topic === examFilters.topic) &&
+        (examFilters.tag === 'All' || q.examTag === examFilters.tag)
+      ).length;
+
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Exam Mode — 120 High-Yield MCQs</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Filter by topic, exam tag, and question count for jumbled revision.</p>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
+            <!-- Topic Filter -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Topic Filter</label>
+              <div class="flex flex-wrap gap-2">
+                ${['All', ...TOPICS].map(t => `
+                  <button onclick="setExamFilter('topic','${t}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                    examFilters.topic === t ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                  }">${t}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Exam Tag Filter -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Exam Tag Filter</label>
+              <div class="flex flex-wrap gap-2">
+                ${tags.map(tg => `
+                  <button onclick="setExamFilter('tag','${tg}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                    examFilters.tag === tg ? 'bg-amber-500 text-slate-950 border-amber-500' : 'border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                  }">${tg}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Count & Toggles -->
+            <div class="grid sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Question Count</label>
+                <div class="flex gap-2">
+                  ${[10, 25, 50, 120].map(c => `
+                    <button onclick="setExamFilter('count',${c})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      examFilters.count === c ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700'
+                    }">${c === 120 ? 'All (120)' : c}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 pt-4 sm:pt-6 text-xs font-medium">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${examSession.timerOn ? 'checked' : ''} onchange="examSession.timerOn = this.checked" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Enable Timer</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${examSession.instantFeedback ? 'checked' : ''} onchange="examSession.instantFeedback = this.checked" class="w-4 h-4 accent-indigo-600 rounded" />
+                  <span>Instant Feedback</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span class="text-xs text-slate-500">Matching pool: <b class="text-slate-900 dark:text-white">${filteredCount}</b> questions</span>
+              <button onclick="startExam(true)" ${filteredCount === 0 ? 'disabled' : ''} class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 disabled:opacity-40 transition-all">
+                🔀 Shuffle & Start Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveExam(container) {
+      const total = examSession.list.length;
+      const done = Object.keys(examSession.answers).length;
+      const correct = examSession.list.filter(q => examSession.answers[q.id] === q.a).length;
+
+      container.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div class="sticky top-16 z-20 py-3 px-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+              <span class="text-indigo-600 dark:text-indigo-400">Progress: ${done}/${total}</span>
+              <span class="text-emerald-600 dark:text-emerald-400">Score: ${correct}</span>
+              ${examSession.timerOn ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-mono">⏱ <span id="examTimer">${formatTime(examSession.seconds)}</span></span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="startExam(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🔀 Shuffle</button>
+              <button onclick="endExam()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Exit Exam</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${examSession.list.map((q, idx) => renderQuestionCard(q, idx + 1, examSession.answers[q.id], 'exam')).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 4: WEAK SPOTS & BOOKMARKS ---
+    function renderWeak(container) {
+      const ids = Array.from(new Set([...state.wrongIds, ...state.bookmarks]));
+      const qs = QUESTIONS.filter(q => ids.includes(q.id));
+
+      container.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Weak Spots & Bookmarks</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Wrong answers and ⭐ saved questions are automatically collected here for targeted revision.</p>
+          </div>
+
+          ${qs.length === 0 ? `
+            <div class="p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+              <p class="text-3xl">🎉</p>
+              <p class="font-bold">All clear!</p>
+              <p class="text-sm text-slate-500">You have no wrong answers or bookmarks yet. Attempt some quizzes in Exam Mode.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${qs.map((q, i) => renderQuestionCard(q, i + 1, undefined, 'weak')).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INTERACTION HANDLERS
+    // =========================================================================
+    window.switchTab = function(tab) {
+      stopTimer();
+      examSession.active = false;
+      state.activeTab = tab;
+      saveState();
+      renderView();
+      closeSidebar();
+      window.scrollTo(0, 0);
+    };
+
+    window.selectModule = function(idx) {
+      state.activeModule = idx;
+      saveState();
+      renderView();
+      window.scrollTo(0, 0);
+    };
+
+    window.selectMicroTopic = function(topic) {
+      microState.topic = topic;
+      renderView();
+    };
+
+    window.setExamFilter = function(key, val) {
+      examFilters[key] = val;
+      renderView();
+    };
+
+    window.startExam = function(shuffle) {
+      stopTimer();
+      let pool = QUESTIONS.filter(q =>
+        (examFilters.topic === 'All' || q.topic === examFilters.topic) &&
+        (examFilters.tag === 'All' || q.examTag === examFilters.tag)
+      );
+      if (shuffle) pool = shuffleArray(pool);
+      examSession.list = pool.slice(0, examFilters.count);
+      examSession.answers = {};
+      examSession.seconds = 0;
+      examSession.active = true;
+      if (examSession.timerOn) {
+        examSession.interval = setInterval(() => {
+          examSession.seconds++;
+          const el = document.getElementById('examTimer');
+          if (el) el.textContent = formatTime(examSession.seconds);
+        }, 1000);
+      }
+      renderView();
+      window.scrollTo(0, 0);
+    };
+
+    window.endExam = function() {
+      stopTimer();
+      examSession.active = false;
+      renderView();
+    };
+
+    window.answerQuestion = function(qId, idx, mode) {
+      recordAnswer(qId, idx);
+      if (mode === 'micro') microState.answers[qId] = idx;
+      else if (mode === 'exam') examSession.answers[qId] = idx;
+      renderView();
+    };
+
+    // Sidebar Mobile Controls
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    function openSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+    function closeSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+    document.getElementById('menuToggle').addEventListener('click', openSidebar);
+    backdrop.addEventListener('click', closeSidebar);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Theme Toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = htmlEl.classList.toggle('dark');
+      state.theme = isDark ? 'dark' : 'light';
+      saveState();
+    });
+
+    // Reset Modal
+    const modal = document.getElementById('customModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      document.getElementById('modalTitle').textContent = 'Reset All Progress?';
+      document.getElementById('modalMessage').textContent = 'This will clear your attempted questions, accuracy stats, streak, weak spots, and bookmarks.';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+    document.getElementById('modalCancel').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      stopTimer();
+      state = { ...defaultState, theme: state.theme };
+      microState.answers = {};
+      examSession.active = false;
+      saveState();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderView();
+    });
+
+    // Init
+    updateHeaderStats();
+    renderView();
+  </script>
+</body>
+</html>
